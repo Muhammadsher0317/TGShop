@@ -1,4 +1,6 @@
-import { createContext, useContext, useMemo, useState } from 'react'
+import { createContext, useContext, useMemo, useState, useCallback } from 'react'
+
+/* eslint-disable react-refresh/only-export-components */
 import { promoCodes } from '../data/wallet'
 
 const PromoContext = createContext(null)
@@ -7,7 +9,7 @@ export function PromoProvider({ children }) {
   const [appliedCode, setAppliedCode] = useState(null)
   const [error, setError] = useState('')
 
-  const applyCode = (rawCode) => {
+  const applyCode = useCallback((rawCode) => {
     const code = rawCode.trim().toUpperCase()
     if (!code) return
 
@@ -20,25 +22,28 @@ export function PromoProvider({ children }) {
 
     setError('')
     setAppliedCode({ code, ...found })
-  }
+  }, [])
 
-  const clearCode = () => {
+  const clearCode = useCallback(() => {
     setAppliedCode(null)
     setError('')
-  }
+  }, [])
 
   /** Apply the active promo discount to a price. */
-  const applyDiscount = (price) => {
-    if (!appliedCode) return price
-    if (appliedCode.type === 'percent') {
-      return Math.max(0, Math.round(price * (1 - appliedCode.value / 100)))
-    }
-    return Math.max(0, price - appliedCode.value)
-  }
+  const applyDiscount = useCallback(
+    (price) => {
+      if (!appliedCode) return price
+      if (appliedCode.type === 'percent') {
+        return Math.max(0, Math.round(price * (1 - appliedCode.value / 100)))
+      }
+      return Math.max(0, price - appliedCode.value)
+    },
+    [appliedCode],
+  )
 
   const value = useMemo(
     () => ({ appliedCode, error, applyCode, clearCode, applyDiscount }),
-    [appliedCode, error],
+    [appliedCode, error, applyCode, clearCode, applyDiscount],
   )
 
   return <PromoContext.Provider value={value}>{children}</PromoContext.Provider>

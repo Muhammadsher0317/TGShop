@@ -1,19 +1,5 @@
 import { formatPrice } from '../utils/format'
 
-/**
- * Generic product card used by the Stars and Premium pages.
- *
- * @param {object} props
- * @param {React.ReactNode} props.icon - leading icon/badge
- * @param {string} props.title - main title, e.g. "100 Stars" or "3 oy"
- * @param {string} [props.subtitle] - secondary line, e.g. per-month price
- * @param {number} props.price - final price to display
- * @param {number} [props.originalPrice] - original price before discount (shown struck through)
- * @param {string} props.currency
- * @param {boolean} [props.popular] - shows a "Mashhur" badge
- * @param {string} [props.buttonLabel]
- * @param {() => void} props.onBuy
- */
 export default function ProductCard({
   icon,
   title,
@@ -28,37 +14,46 @@ export default function ProductCard({
   const hasDiscount = originalPrice && originalPrice > price
 
   return (
-    <div className="relative rounded-xl2 bg-tg-card p-4 shadow-soft">
+    <div className={`relative overflow-hidden rounded-xl3 bg-tg-card shadow-soft border transition-all ${
+      popular ? 'border-tg-orange/30 shadow-glow-orange' : 'border-white/5'
+    }`}>
       {popular && (
-        <span className="absolute -top-2.5 right-4 rounded-full bg-tg-orange px-2.5 py-1 text-[11px] font-semibold text-[#1A1300]">
-          Mashhur
-        </span>
+        <>
+          <div className="absolute inset-0 bg-gradient-to-br from-tg-orange/8 to-transparent pointer-events-none" />
+          <span className="absolute right-3 top-3 rounded-full bg-gradient-gold px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
+            🔥 Mashhur
+          </span>
+        </>
       )}
 
-      <div className="flex items-center gap-3">
-        <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-tg-card2">
+      <div className="flex items-center gap-3.5 p-4">
+        <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
+          popular ? 'bg-tg-orange/20' : 'bg-tg-card2'
+        }`}>
           {icon}
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[16px] font-semibold text-tg-text">{title}</p>
+          <p className="truncate text-[15px] font-bold text-tg-text">{title}</p>
           {subtitle && <p className="mt-0.5 truncate text-[12px] text-tg-subtext">{subtitle}</p>}
         </div>
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3 border-t border-white/5 px-4 py-3">
         <div>
           {hasDiscount && (
-            <p className="text-[12px] text-tg-muted line-through">
-              {formatPrice(originalPrice, currency)}
-            </p>
+            <p className="text-[11px] text-tg-muted line-through">{formatPrice(originalPrice, currency)}</p>
           )}
-          <p className="text-[17px] font-bold text-tg-text">{formatPrice(price, currency)}</p>
+          <p className="text-[18px] font-bold text-tg-text leading-tight">{formatPrice(price, currency)}</p>
         </div>
 
         <button
           onClick={onBuy}
-          className="tap-scale rounded-xl2 bg-tg-accent px-5 py-2.5 text-[14px] font-semibold text-white"
+          className={`tap-scale rounded-xl2 px-5 py-2.5 text-[13px] font-bold text-white shadow-sm ${
+            popular
+              ? 'bg-gradient-gold'
+              : 'bg-gradient-accent shadow-glow'
+          }`}
         >
           {buttonLabel}
         </button>
